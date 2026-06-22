@@ -1,86 +1,118 @@
 import {
+    AppBar,
     Box,
     Drawer,
-    List,
-    ListItemButton,
-    ListItemText,
+    IconButton,
     Toolbar,
-    Typography
+    Typography,
+    useMediaQuery,
+    useTheme
 } from "@mui/material";
-import { Link as RouterLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import MenuIcon from "@mui/icons-material/Menu";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
-const drawerWidth = 240;
+import SidebarNav, { SidebarLogoutButton } from "../components/SidebarNav";
+import { clearStoredUser } from "../utils/auth";
 
-const navItems = [
-    { label: "Dashboard", path: "/" },
-    { label: "Users", path: "/users" }
-];
-
-export function DashboardHome() {
-    return (
-        <>
-            <Typography variant="h5" fontWeight={600} gutterBottom>
-                Dashboard
-            </Typography>
-            <Typography color="text.secondary">
-                Welcome to the admin panel. Use the sidebar to manage users.
-            </Typography>
-        </>
-    );
-}
+const drawerWidth = 260;
 
 export default function Dashboard() {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("md"));
     const location = useLocation();
     const navigate = useNavigate();
+    const [mobileOpen, setMobileOpen] = useState(false);
+
+    useEffect(() => {
+        setMobileOpen(false);
+    }, [location.pathname]);
 
     const logout = () => {
         localStorage.removeItem("token");
+        clearStoredUser();
         navigate("/login");
     };
 
+    const drawerContent = (
+        <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
+            <SidebarNav onNavigate={() => setMobileOpen(false)} />
+            <SidebarLogoutButton onLogout={logout} />
+        </Box>
+    );
+
     return (
-        <Box sx={{ display: "flex", minHeight: "100vh" }}>
+        <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "#f1f5f9" }}>
+            <AppBar
+                position="fixed"
+                elevation={0}
+                sx={{
+                    display: { xs: "block", md: "none" },
+                    bgcolor: "#0f172a",
+                    borderBottom: "1px solid rgba(255,255,255,0.08)"
+                }}
+            >
+                <Toolbar sx={{ minHeight: 56, px: 1.5 }}>
+                    <IconButton
+                        color="inherit"
+                        edge="start"
+                        onClick={() => setMobileOpen(true)}
+                        aria-label="Open menu"
+                        sx={{ mr: 1 }}
+                    >
+                        <MenuIcon />
+                    </IconButton>
+                    <Typography
+                        variant="subtitle1"
+                        sx={{ fontWeight: 700, color: "#f8fafc" }}
+                    >
+                        RBAC Admin
+                    </Typography>
+                </Toolbar>
+            </AppBar>
+
+            <Drawer
+                variant="temporary"
+                open={mobileOpen}
+                onClose={() => setMobileOpen(false)}
+                ModalProps={{ keepMounted: true }}
+                sx={{
+                    display: { xs: "block", md: "none" },
+                    "& .MuiDrawer-paper": {
+                        width: drawerWidth,
+                        boxSizing: "border-box",
+                        border: "none"
+                    }
+                }}
+            >
+                {drawerContent}
+            </Drawer>
+
             <Drawer
                 variant="permanent"
                 sx={{
+                    display: { xs: "none", md: "block" },
                     width: drawerWidth,
                     flexShrink: 0,
                     "& .MuiDrawer-paper": {
                         width: drawerWidth,
-                        boxSizing: "border-box"
+                        boxSizing: "border-box",
+                        border: "none"
                     }
                 }}
             >
-                <Toolbar>
-                    <Typography variant="h6" noWrap>
-                        RBAC Admin
-                    </Typography>
-                </Toolbar>
-
-                <List>
-                    {navItems.map((item) => (
-                        <ListItemButton
-                            key={item.path}
-                            component={RouterLink}
-                            to={item.path}
-                            selected={location.pathname === item.path}
-                        >
-                            <ListItemText primary={item.label} />
-                        </ListItemButton>
-                    ))}
-
-                    <ListItemButton onClick={logout}>
-                        <ListItemText primary="Logout" />
-                    </ListItemButton>
-                </List>
+                {drawerContent}
             </Drawer>
 
             <Box
                 component="main"
                 sx={{
                     flexGrow: 1,
-                    p: 3,
-                    textAlign: "left"
+                    width: { xs: "100%", md: `calc(100% - ${drawerWidth}px)` },
+                    minWidth: 0,
+                    pt: { xs: "56px", md: 0 },
+                    px: { xs: 1.5, sm: 2.5, md: 4 },
+                    pb: { xs: 2, sm: 3, md: 4 }
                 }}
             >
                 <Outlet />

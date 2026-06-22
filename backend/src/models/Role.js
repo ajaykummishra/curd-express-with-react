@@ -11,6 +11,11 @@ const Role = sequelize.define("roles", {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true
+  },
+  level: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 99
   }
 });
 

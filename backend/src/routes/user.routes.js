@@ -7,6 +7,22 @@ const permission =
 const userController =
   require("../controllers/user.controller");
 
+const {
+  createUserValidation,
+  updateUserValidation,
+  checkEmailValidation,
+  validate
+} = require("../validations/user.validation");
+
+router.get(
+  "/check-email",
+  auth,
+  permission("user.create"),
+  checkEmailValidation,
+  validate,
+  userController.checkEmail
+);
+
 router.get(
   "/",
   auth,
@@ -25,6 +41,8 @@ router.post(
   "/",
   auth,
   permission("user.create"),
+  createUserValidation,
+  validate,
   userController.create
 );
 
@@ -32,6 +50,8 @@ router.put(
   "/:id",
   auth,
   permission("user.update"),
+  updateUserValidation,
+  validate,
   userController.update
 );
 

@@ -2,10 +2,14 @@ import {
     Alert,
     Box,
     Button,
+    InputAdornment,
     Link,
     TextField,
     Typography
 } from "@mui/material";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
@@ -60,7 +64,7 @@ export default function Register() {
     return (
         <AuthLayout
             title="Create account"
-            subtitle="Register to get started"
+            subtitle="Register to get started with RBAC Admin"
         >
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
@@ -80,6 +84,15 @@ export default function Register() {
                     autoComplete="name"
                     error={Boolean(errors.name)}
                     helperText={errors.name?.message}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <PersonOutlinedIcon
+                                    sx={{ color: "#94a3b8", fontSize: 20 }}
+                                />
+                            </InputAdornment>
+                        )
+                    }}
                     {...register("name", {
                         required: "Name is required",
                         minLength: {
@@ -97,6 +110,15 @@ export default function Register() {
                     autoComplete="email"
                     error={Boolean(errors.email)}
                     helperText={errors.email?.message}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <EmailOutlinedIcon
+                                    sx={{ color: "#94a3b8", fontSize: 20 }}
+                                />
+                            </InputAdornment>
+                        )
+                    }}
                     {...register("email", {
                         required: "Email is required",
                         pattern: {
@@ -114,6 +136,15 @@ export default function Register() {
                     autoComplete="new-password"
                     error={Boolean(errors.password)}
                     helperText={errors.password?.message}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <LockOutlinedIcon
+                                    sx={{ color: "#94a3b8", fontSize: 20 }}
+                                />
+                            </InputAdornment>
+                        )
+                    }}
                     {...register("password", {
                         required: "Password is required",
                         minLength: {
@@ -131,6 +162,15 @@ export default function Register() {
                     autoComplete="new-password"
                     error={Boolean(errors.confirmPassword)}
                     helperText={errors.confirmPassword?.message}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <LockOutlinedIcon
+                                    sx={{ color: "#94a3b8", fontSize: 20 }}
+                                />
+                            </InputAdornment>
+                        )
+                    }}
                     {...register("confirmPassword", {
                         required: "Please confirm your password",
                         validate: (value) =>
@@ -145,14 +185,24 @@ export default function Register() {
                     variant="contained"
                     size="large"
                     disabled={submitting}
-                    sx={{ mt: 2, py: 1.25 }}
+                    sx={{ mt: 3, py: 1.4, fontSize: "0.95rem" }}
                 >
                     {submitting ? "Creating account..." : "Create account"}
                 </Button>
 
-                <Typography align="center" sx={{ mt: 2 }}>
+                <Typography
+                    align="center"
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mt: 3 }}
+                >
                     Already have an account?{" "}
-                    <Link component={RouterLink} to="/login" underline="hover">
+                    <Link
+                        component={RouterLink}
+                        to="/login"
+                        underline="hover"
+                        sx={{ color: "primary.main", fontWeight: 600 }}
+                    >
                         Sign in
                     </Link>
                 </Typography>

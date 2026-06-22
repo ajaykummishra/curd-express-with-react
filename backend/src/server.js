@@ -5,6 +5,7 @@ const cors = require("cors");
 
 const sequelize = require("./config/db");
 const seedDatabase = require("./seed");
+const { ensureUserAuditColumns } = require("./utils/dbMigrations");
 
 require("./models");
 
@@ -31,14 +32,34 @@ app.use(
   require("./routes/user.routes")
 );
 
+app.use(
+  "/api/dashboard",
+  require("./routes/dashboard.routes")
+);
+
+app.use(
+  "/api/role-can-create",
+  require("./routes/roleCanCreate.routes")
+);
+
+app.use(
+  "/api/roles",
+  require("./routes/role.routes")
+);
+
+app.use(
+  "/api/permissions",
+  require("./routes/permission.routes")
+);
+
 async function startServer() {
   try {
     await sequelize.authenticate();
     console.log("MySQL Connected");
 
-    await sequelize.sync({
-      alter: true
-    });
+    await ensureUserAuditColumns();
+
+    await sequelize.sync();
     console.log("Tables Synced");
 
     await seedDatabase();

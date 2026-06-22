@@ -1,23 +1,39 @@
-const { Role, Permission } = require("../models");
+const { Role, Permission, User } = require("../models");
+const { SUPER_ADMIN_ROLE } = require("../constants/roles");
+const { roleInclude, userHasSuperAdminRole } = require("../utils/roleAccess");
 
 module.exports = (...permissions) => {
   return async (req, res, next) => {
     try {
-      const role = await Role.findByPk(req.user.role_id, {
+      const user = await User.findByPk(req.user.id, {
         include: [
           {
-            model: Permission,
-            attributes: ["name"],
-            through: { attributes: [] }
+            ...roleInclude,
+            include: [
+              {
+                model: Permission,
+                attributes: ["name"],
+                through: { attributes: [] }
+              }
+            ]
           }
         ]
       });
 
-      const userPermissions =
-        role?.permissions?.map((p) => p.name) || [];
+      if (userHasSuperAdminRole(user)) {
+        return next();
+      }
+
+      const userPermissions = new Set();
+
+      for (const role of user?.roles || []) {
+        for (const permission of role.permissions || []) {
+          userPermissions.add(permission.name);
+        }
+      }
 
       const allowed = permissions.some((permission) =>
-        userPermissions.includes(permission)
+        userPermissions.has(permission)
       );
 
       if (!allowed) {

@@ -1,5 +1,7 @@
 import axios from "axios";
 
+import { clearStoredUser } from "../utils/auth";
+
 const api = axios.create({
     baseURL: "http://localhost:3001/api"
 });
@@ -19,6 +21,7 @@ api.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401) {
             localStorage.removeItem("token");
+            clearStoredUser();
 
             if (window.location.pathname !== "/login") {
                 window.location.href = "/login";

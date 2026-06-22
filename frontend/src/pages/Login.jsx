@@ -2,10 +2,13 @@ import {
     Alert,
     Box,
     Button,
+    InputAdornment,
     Link,
     TextField,
     Typography
 } from "@mui/material";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
@@ -13,6 +16,7 @@ import { toast } from "react-toastify";
 
 import AuthLayout from "../components/AuthLayout";
 import api from "../services/api";
+import { setStoredUser } from "../utils/auth";
 
 export default function Login() {
     const navigate = useNavigate();
@@ -38,6 +42,7 @@ export default function Login() {
             const res = await api.post("/auth/login", values);
 
             localStorage.setItem("token", res.data.token);
+            setStoredUser(res.data.user);
             toast.success("Login successful");
             navigate("/");
         } catch (err) {
@@ -75,6 +80,15 @@ export default function Login() {
                     autoComplete="email"
                     error={Boolean(errors.email)}
                     helperText={errors.email?.message}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <EmailOutlinedIcon
+                                    sx={{ color: "#94a3b8", fontSize: 20 }}
+                                />
+                            </InputAdornment>
+                        )
+                    }}
                     {...register("email", {
                         required: "Email is required",
                         pattern: {
@@ -92,6 +106,15 @@ export default function Login() {
                     autoComplete="current-password"
                     error={Boolean(errors.password)}
                     helperText={errors.password?.message}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <LockOutlinedIcon
+                                    sx={{ color: "#94a3b8", fontSize: 20 }}
+                                />
+                            </InputAdornment>
+                        )
+                    }}
                     {...register("password", {
                         required: "Password is required",
                         minLength: {
@@ -107,14 +130,24 @@ export default function Login() {
                     variant="contained"
                     size="large"
                     disabled={submitting}
-                    sx={{ mt: 2, py: 1.25 }}
+                    sx={{ mt: 3, py: 1.4, fontSize: "0.95rem" }}
                 >
                     {submitting ? "Signing in..." : "Sign in"}
                 </Button>
 
-                <Typography align="center" sx={{ mt: 2 }}>
+                <Typography
+                    align="center"
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mt: 3 }}
+                >
                     Don&apos;t have an account?{" "}
-                    <Link component={RouterLink} to="/register" underline="hover">
+                    <Link
+                        component={RouterLink}
+                        to="/register"
+                        underline="hover"
+                        sx={{ color: "primary.main", fontWeight: 600 }}
+                    >
                         Create one
                     </Link>
                 </Typography>
